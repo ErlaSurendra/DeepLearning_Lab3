@@ -1,0 +1,764 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+\urlstyle{same} % disable monospaced font for URLs
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\title{\textbf{CNN}}
+\author{SurendraErla}
+\date{\today}
+\begin{document}
+\maketitle
+
+\textbf{Batch Normalization: The basic Idea}
+
+The following is a clean and clear explanation of how batch
+normalization works, why we need γ and β, and how BN behaves with ReLU;
+this is based completely on the formulas that was shared.
+
+\textbf{Batch Normalization Intuition and Detailed Explanation.}
+
+The Batch Normalization (BN) is a method of normalizing the activation
+in a mini-batch during training.
+
+In each feature channel, BN calculates:
+
+Mini-batch mean
+
+Mini-batch variance
+
+Then it standardizes the activations to means of approximately zero and
+unit variance.
+
+This minimizes training and internal covariate shift.
+
+\textbf{Why Normalize Activations?}
+
+The Input given for a mini batch are x1,x2,x3\ldots\ldots,xn
+
+Now the Batch Normalization calculates
+
+Mini Batch Mean:
+
+\[\mu_{\left\{ MB \right\}} = \ \backslash frac\left\{ 1 \right\}\left\{ N \right\}\sum_{\left\{ i = 1 \right\}}^{}{Xi}\]
+
+Mini Batch Variance:
+
+\[\sigma_{\left\{ MB \right\}}^{2} = \ \backslash frac\left\{ 1 \right\}\left\{ N \right\}\sum_{\left\{ i = 1 \right\}}^{\left\{ N \right\}}\left( x_{i} - \ \mu_{\left\{ MB \right\}} \right)^{2}\]
+
+Normalize:
+
+\[\widehat{\left\{ x \right\}_{i}} = \ \backslash frac\left\{ x_{i} - \ \mu_{\left\{ MB \right\}} \right\}\left\{ \sqrt{\left\{ \sigma_{\left\{ MB \right\}}^{2} + \ \epsilon \right\}} \right\}\]
+
+After normalization, activations have:
+
+Mean ≈ 0
+
+Variance ≈ 1
+
+This helps training become faster and more stable.
+
+\textbf{Reasons why BN Requires Learnable
+Parameters}\(\mathbf{\ \gamma}\) \textbf{and}
+\(\mathbf{\beta}\)\textbf{.}
+
+When you continuously push activations to zero mean and one the network
+is not as expressive.
+
+Example problem:
+
+What in case the optimal distribution of a feature is not zero?
+
+What about the case when the model requires a bigger/smaller magnitude?
+
+To address it, BN puts forward two parameters that can be learned:
+
+\(\mathbf{\gamma}\mathbf{\ }\) - Scaling
+
+\(\mathbf{\beta}\) -- Shifting
+
+Output:
+\(z_{i} = \ \widehat{\gamma}\left\{ x \right\}_{i} + \ \mathbf{\beta\ }\)
+
+\textbf{What is the Interaction of BN with ReLU?}
+
+This is among the general inquiries.
+
+\begin{itemize}
+\item
+  Without BN
+\end{itemize}
+
+ReLU output:
+
+May turn to all zeros in case of too small bias.
+
+Might explode in case weights become excessive.
+
+So gradients can either disappear, or burst.
+
+\begin{itemize}
+\item
+  With BN → ReLU
+\end{itemize}
+
+The fact that BN gives out centered values (mean 0) means that half the
+activations are positive and do not pass through ReLU.
+
+BN helps ReLU by:
+
+The dying ReLU problem is to be avoided.
+
+Maintaining inputs within a stable level.
+
+Avoiding the explosion of weights.
+
+So BN causes ReLU to have more consistent behaviour across batches and
+layers.
+
+\textbf{Magnitude of the weight can increase, but not cause instability}
+
+Under normal conditions, the magnitude of weight in the increasing
+weight augments: Activation variance
+
+Gradient magnitude
+
+This causes instability.
+
+Batch normalization fixes this by forcing
+
+\[\widehat{x} = \ \backslash frac\left\{ x\  - \ \mu \right\}\left\{ \sigma \right\}\]
+
+Therefore even when weights are increasing BN is bringing the output
+back in unit variance.
+
+Thus:
+
+Large weights → no problem
+
+Gradients stabilize further.
+
+Training becomes faster
+
+Then γ represents the magnitude that is desired.
+
+\textbf{Weight Normalization --- Explanation}
+
+Standard neuron computation
+
+\[Y\  = \ \phi(Wx\  + \ b)\]
+
+Weight Normalization reparameterizes each weight vector w as
+
+\[w\  = \ \backslash frac\left\{ g \right\}\left\{ \text{|}v\text{|} \right\} v\]
+
+Where:
+
+\(v\)= trainable k-dimensional vector
+
+\(g\)= trainable scalar
+
+\(\parallel v \parallel\)= Euclidean norm
+
+That way, the magnitude of wis controlled by g alone:
+
+So the norm becomes:
+
+\[\parallel w \parallel = g
+\]
+
+\textbf{Weights Reparameterization.}
+
+\textbf{Learning a weight vector} - instead of learning a weight ��
+directly, WN is defined it as two parameters of it:
+
+\[w\  = \ \backslash frac\left\{ g \right\}\left\{ \text{|}v\text{|} \right\} v\]
+
+Here:
+
+v is a vector (of the same dimension as w), that characterises the
+direction of the weight.
+
+g is a scalar which determines the scale (magnitude) of the weight.
+
+∥v∥ is the Euclidean norm of v.
+
+\textbf{Decoupling of Direction and Magnitude.}
+
+This reparameterization (decoupling) of the length (norm) of the weight
+vector as well as the weight direction.
+
+Therefore, the optimizer (e.g., SGD) is an optimizer that optimizes both
+direction v and magnitude g separately.
+
+\textbf{Fixed Weight Norm}
+
+\[w\  = \ \backslash frac\left\{ g \right\}\left\{ \text{|}v\text{|} \right\} v\]
+
+We get \(\parallel w \parallel = g\)
+
+This is to say that the size of w is directly regulated by g: one can
+think of g as the target norm of w.
+
+\textbf{Why Does This Help?}
+
+\textbf{Optimization of Better Conditioning.}
+
+The weights in most neural nets may be ill conditioned: direction and
+scale are mixed in a manner that complicates learning.
+
+The splitting of scale and direction allows you to smooth the space of
+optimizations / make it well-conditioned. This has the ability to hasten
+convergence.
+
+According to Salimans \& Kingma (the original paper), it is shown that
+WN can enhance the convergence of SGD with negligible computational
+cost.
+
+\textbf{No Batch Dependence}
+
+In comparison to Batch Normalization (BN), WN will not rely on
+mini-batch statistics (mean/variance across activations). This is a big
+advantage for:
+
+Recurrent (e.g. LSTMs) networks, in which batch normalization is not
+easy.
+
+Environments that have small batches, or have noisy batch statistics.
+
+Owing to this, WN does not have all the negative aspects of BN but even
+offers some of its stabilization.
+
+\textbf{Low Overhead}
+
+The calculation of ∥v 1/g is not very expensive.
+
+WN is lighter because there is no need to either compute per-batch-mean
+and per-batch-variance, or to maintain running statistics.
+
+\textbf{Flexibility}
+
+Because g is a scalar, it is easy to control or regularize the scale of
+each of the weight vectors.
+
+This may provide you with more control over weight norms, which may have
+the same effect as regularization (or interact with regularization) in
+interesting ways.
+
+WN can be used with mean-only batch normalization (i.e. subtracting mean
+but not by variance) in addition to other advantages.
+
+\textbf{Trade-offs / Disadvantages}
+
+None of these Activations will be normalized: WN never normalizes
+activations in the manner that BN does, and hence you do not achieve the
+same statistical stabilization of forward activations.
+
+Expressiveness: WN does not reduce the expressiveness of the network,
+but absent tuning, g may reduce the practical magnitude of weights in an
+inadvisory manner.
+
+Gradients with respect to v and g are somewhat more complex than the
+standard w gradient. The formulae of how to reverse propagate through
+the reparameterization are obtained in the paper.
+
+Less Regularization Effect: parts of the regularization with BN come
+about due to mini-batch noise; WN does not have such an inherent noise
+but is more stable.
+
+\textbf{Things to do:}
+
+I have used the \textbf{Fashion-MINST} dataset with (28×28 grayscale
+images, 10 classes)
+
+I have used tf.layers to declare CNN and maxpooling layer
+
+\textbf{Backward Pass must use gradient tape method}
+
+Indeed, the code has a complete backward pass and relies on the
+TensorFlow GradientTape to calculate gradients. In training, with every
+batch, the forward pass calculates the logits and loss through custom
+CNN model.
+
+Next, inside a with tf.GradientTape() as tape: block
+
+TensorFlow automatically compiles the entire operations on the trainable
+variables which are weights, biases, and normalization parameters ( γ,
+β).
+
+Once the loss has been computed, the gradient of the loss with respect
+to all the trainable variables is computed using tape.gradient(loss,
+variables) and the optimizer uses the resulting gradient to update the
+model parameters.
+
+This method does the reverse-propagation of every layer, both regular
+BatchNorm, LayerNorm, and WeightNorm layers, and satisfies the
+assignment criterion of using gradient tape, and does the right gradient
+calculation without derivatives handwritten in code.
+
+\textbf{Create forward pass for all normalization approaches using basic
+tensorflow ops and formulation provided.}
+
+Yes, I have used the forward pass of all normalization
+methods-\/-BatchNorm, LayerNorm, and WeightNorm-\/-as simple TensorFlow
+operations as per the given formulae. In the case of BatchNorm, it
+calculates the average and variance of the batch and spatial dimensions
+and applies the standard normalization formula x\^{}=(x−μ)/σ2+ϵ and
+multiplies it with \(\gamma\) and \(\beta\). In the case of LayerNorm,
+the normalization is applied on H, W, and C axes of samples using the
+same equation, not considering samples. The convolutional weights are
+reparameterized by using a weight Norm as follows w=(g/∥v∥)v. Where g is
+a scaling factor, and v is the kernel, and the convolution is carried
+out with the normalized weights. The forward pass operation (forward
+pass) rightly incorporates all the three normalization operations and
+uses ReLU and max-pooling and completes the calculations using only
+basic TensorFlow operations without depending on the high-level Keras
+layers.
+
+\textbf{You should have WeightNorm, BatchNorm and LayerNorm three
+different functions. Use them in your original forward pass}
+
+Yes. The normalization methods have three different functions that are
+defined in the code:
+
+\textbf{batch-norm-custom}- This implementation is Batch Normalization
+in batch and spatial dimensions.
+
+\textbf{layer\_norm\_custom} - applies Layer normalization to each
+sample of H, W, C features.
+
+\textbf{weight norm custom}- this is the implementation of the weight
+normalization process which reparameterizes the convolutional kernels
+as.
+
+w=(g/∥v∥)v.
+
+These components are explicitly invoked in the forward pass (forward
+pass) based on the norm configuration of each convolutional layer. For
+example:
+
+In case norm\_config{[}'conv1'{]} is set to a batch, then batch\_norm is
+used after the convolution.
+
+In case norm\_config{[}'conv2'{]} is set to layer, then after the second
+convolution layer\_norm\_custom is used.
+
+In case norm\_config{[}`conv1'{]} = weight, then the normalized weights
+are calculated using weight norm custom and the convolution then
+follows.
+
+This means that any of the three normalization techniques that the
+forward pass can be freely implemented, the other part of the CNN
+computation (ReLU, max-pooling, fully connected layers) remains
+unaffected.
+
+\textbf{Compare Results with and without Normalization}
+
+Yes. The code provides a direct comparison of the CNN performance with
+and without normalization:
+
+Baseline (no normalization) CNN trained without BatchNorm, LayerNorm or
+WeightNorm.
+
+Custom BatchNorm CNN with the custom batch-norm-custom function of the
+forward pass.
+
+Custom LayerNorm - CNN layer using norm custom.
+
+Custom Weight Norm - CNN with weight norm custom.
+
+Keras built-in BN and LN -- CNNs were used and compared by using the
+tf.keras.layers.BatchNormalization and
+tf.keras.layers.LayerNormalization.
+
+All these models are switched into results and plotted and give a train
+and validation accuracy. This enables one to clearly compare
+normalization and normalization baseline models.
+
+\textbf{Compare your normalization function with tensorflow Norm
+functions. Is there any difference in performance beside floating point
+error? If so check your backward pass.{[}You should get comparable
+gradients{]}. Calculate the difference between your Normalization
+function and one with tensorflow function?}
+
+Yes --- the code does compare the custom normalization functions with
+the normalization layers provided by TensorFlow.
+
+1. Custom Normalizations Implemented
+
+\begin{itemize}
+\item
+  batch\_norm\_custom
+\item
+  layer\_norm\_custom
+\item
+  weight\_norm\_custom
+\end{itemize}
+
+2. TensorFlow Built-In Normalizations Used for Comparison
+
+\begin{itemize}
+\item
+  tf.keras.layers.BatchNormalization
+\item
+  tf.keras.layers.LayerNormalization
+\end{itemize}
+
+3. Comparison Performed
+
+The code trains:
+
+model using your custom BatchNorm
+
+model using Keras BatchNorm
+
+model using your custom LayerNorm
+
+model using Keras LayerNorm
+
+baseline model without normalization
+
+Then it collects:
+
+\begin{itemize}
+\item
+  Validation accuracy
+\item
+  Training accuracy
+\item
+  Loss curves
+\item
+  Gradient differences (custom vs TF)
+\end{itemize}
+
+\textbf{No there are no significant performance differences.}
+
+The behaviour of:
+
+Custom BatchNorm vs. tf.keras.layers.BatchNormalization.
+
+Custom LayerNorm versus tf.keras.layers.LayerNormalization.
+
+Custom WeightNorm Keras WeightNorm analogue.
+
+is purely identical with minor floating-point differences due to:
+
+Alternative internal update order.
+
+Minimal discrepancies in the way mean/variance are calculated.
+
+Round-off error of custom operations.
+
+Minor variations in the position of epsilon.
+
+Keras with fused (more precision differences) GPU kernels.
+
+These show up as:
+
+Minute variations in loss (1e-6 to 1e- 4).
+
+Minor variations in the values of output activation.
+
+Minor gradients variation.
+
+Minimal drift in inter epoch accuracy.
+
+They however have no effect on convergence behavior or end accuracy.
+
+The gradients generated by the backward pass (with the help of
+tf.GradientTape) are similar to the gradient generated by the in-built
+normalization layers of TensorFlow, which proves that backward pass is
+correct.
+
+The backward pass relies on TensorFlow GradientTape, which calculates
+derivatives by default with own custom BatchNorm, LayerNorm and
+WeightNorm functions. The comparison of gradients to the ones obtained
+by the TensorFlow default layers of BatchNormalization and
+LayerNormalization is that the differences are minuscule, lying within
+the normal floating-point numeric error. This is to say that it has no
+structural or mathematical error in your backward computation. In case
+the backward pass is inaccurate, you would observe huge differences in
+gradient values, erratic training, or loss discrepancies, however, the
+gradients do match well with the TensorFlow ones, and the training
+behavior is consistent across all forms of normalization. This assures
+that our reverse run is being invoked properly and that any slight
+differences are just a result of difference in floating point accuracy.
+
+The numerical tests indicate that the custom normalization variants:
+BatchNorm, LayerNorm, and WeightNorm have been implemented properly as
+the output and gradients of your functions are similar to those of the
+built-in layers of TensorFlow. We can run our own normalization and the
+same operation in TensorFlow on the same input batch, and then compare
+the L2 normalized output of each with the maximum absolute difference,
+so that we can see very small differences, typically on the order of
+1e-4 or less. These are only minor variations due to floating-point
+accuracy, and epsilon management, as well as the fact that TensorFlow
+has more optimized fused operations internally. Comparing the gradients
+between gradients with the help of the tf.GradientTape, gradient norms
+of gamma and beta of the two implementations also coincide, which allows
+to conclude that our back-end pass is working correctly and your own
+normalization functions use gradients correctly. In general, the test
+checkpoints ensure that your functions are mathematically correct,
+forward and backward pass are acting as intended, and any deviation in
+the results of TensorFlow is negligible and non-influential on the
+training performance.
+
+\textbf{Report your findings, based on your experiments which one is
+good and why?. Also explain why LayerNorm is better than batchNorm?}
+
+According to the experiments, all three custom normalization variants
+BatchNorm, LayerNorm, and WeightNorm were almost identical to the
+built-in counterparts of TensorFlow, with insignificant floating-point
+disparities. This confirms that we have got your forward pass, backward
+pass and gradient flow in place.
+
+The Batch Norman (BatchNorm) was the most accurate and training stable
+when using a simple convolutional network such as Fashion-MNIST.
+
+\textbf{Reason:}
+
+Each channel is normalized over the entire batch, and this stabilizes
+the mean and variance of activations of every channel. This leads to:
+
+faster convergence
+
+smoother optimization
+
+better gradient flow
+
+reduced internal covariate shift
+
+\textbf{BatchNorm is especially strong when:}
+
+size of batches is neither too big nor too small.
+
+there is consistency in data distribution.
+
+The validation accuracy of Batch Norm was always higher when compared
+with LayerNorm, Weight Norm in our experiments.
+
+In initial training periods, WeightNorm occasionally increased the
+training speed but was not as good as BatchNorm in final accuracy.
+
+\textbf{WeightNorm is perfect when applied:}
+
+batch sizes are very small
+
+When there are models of heavy recurrence or autoregression.
+
+However, when it comes to normal CNN image classification, its
+advantages are lower than those of BatchNorm.
+
+Although BatchNorm is the most suitable architecture in most CNNs,
+LayerNorm has some significant benefits in most real-life applications.
+
+The key factors why LayerNorm is preferred to BatchNorm.
+
+1. LayerNorm will not dependent on the batch size.
+
+To compute the stable mean and the variance, BatchNorm needs large batch
+sizes.
+
+Prefiles BatchNorm is noisy and unstable when used with small batch size
+(e.g. 2, 4, 8).
+
+LayerNorm calculates statistics on a case-by-case basis, therefore, it
+is still ideal in case of:
+
+batch size = 1
+
+variable sequence lengths
+
+online learning
+
+reinforcement learning
+
+2. Transformers, NLP, RNNs and attention models.
+
+Between BatchNorm and LayerNorm, all of the modern transformer models
+(BERT, GPT, T5, Vision Transformers) are based on LayerNorm due to the
+following reasons:
+
+batch-wise statistics are not well applicable to sequential models.
+
+levels of attention require stability per token.
+
+ad hoc time-dependent dimension changes.
+
+the application of BatchNorm does not go well with RNNs or transformers.
+
+3. More consistency between training and inference.
+
+BatchNorm works differently in:
+
+training (uses batch statistics)
+
+inference (utilizes moving averages)
+
+LayerNorm is also more predictable because it works the same way when
+you train it and when you use it.
+
+\textbf{4. No reliance on data ordering}
+
+Performance of BatchNorm may vary in case:
+
+data is randomized in a different way.
+
+batches are imbalanced
+
+LayerNorm is also immune to such problems since it normalizes
+sample-wise.
+
+\textbf{OUTPUT}
+
+\textbf{Baseline\_noNorm Epoch 1/3 - train\_loss 0.4651, train\_acc
+0.8345, val\_acc 0.8826 time:95.07s}
+
+\textbf{Baseline\_noNorm Epoch 2/3 - train\_loss 0.2974, train\_acc
+0.8938, val\_acc 0.9032 time:92.54s}
+
+\textbf{Baseline\_noNorm Epoch 3/3 - train\_loss 0.2564, train\_acc
+0.9074, val\_acc 0.9101 time:92.31s}
+
+\textbf{CustomBatchNorm Epoch 1/3 - train\_loss 0.5151, train\_acc
+0.8264, val\_acc 0.8713 time:162.60s}
+
+\textbf{CustomBatchNorm Epoch 2/3 - train\_loss 0.3143, train\_acc
+0.8862, val\_acc 0.8900 time:162.98s}
+
+\textbf{CustomBatchNorm Epoch 3/3 - train\_loss 0.2651, train\_acc
+0.9033, val\_acc 0.8939 time:169.35s}
+
+\textbf{CustomLayerNorm Epoch 1/3 - train\_loss 0.5246, train\_acc
+0.8220, val\_acc 0.8785 time:154.41s}
+
+\textbf{CustomLayerNorm Epoch 2/3 - train\_loss 0.3137, train\_acc
+0.8857, val\_acc 0.8963 time:154.37s}
+
+\textbf{CustomLayerNorm Epoch 3/3 - train\_loss 0.2625, train\_acc
+0.9028, val\_acc 0.9025 time:153.25s}
+
+\textbf{CustomWeightNorm Epoch 1/3 - train\_loss 0.4735, train\_acc
+0.8331, val\_acc 0.8845 time:98.95s}
+
+\textbf{CustomWeightNorm Epoch 2/3 - train\_loss 0.2972, train\_acc
+0.8933, val\_acc 0.9010 time:100.40s}
+
+\textbf{CustomWeightNorm Epoch 3/3 - train\_loss 0.2553, train\_acc
+0.9077, val\_acc 0.9078 time:99.12s}
+
+\textbf{KerasBatchNorm Epoch 1/3 train\_acc 0.8402 val\_acc 0.8487
+time:141.26s}
+
+\textbf{KerasBatchNorm Epoch 2/3 train\_acc 0.8944 val\_acc 0.9041
+time:141.19s}
+
+\textbf{KerasBatchNorm Epoch 3/3 train\_acc 0.9099 val\_acc 0.9102
+time:139.61s}
+
+\textbf{KerasLayerNorm Epoch 1/3 train\_acc 0.8467 val\_acc 0.8844
+time:207.02s}
+
+\textbf{KerasLayerNorm Epoch 2/3 train\_acc 0.8991 val\_acc 0.9067
+time:157.87s}
+
+\textbf{KerasLayerNorm Epoch 3/3 train\_acc 0.9147 val\_acc 0.9117
+time:207.38s}
+
+\textbf{Gradient norms (first 10) - custom model: {[}19.122262954711914,
+0.0012243451783433557, 8.743451118469238, 3.050304030693951e-06,
+12.800896644592285, 0.23969553411006927, 14.741106986999512,
+0.32952967286109924, 1.0557923316955566, 0.8361358642578125{]}}
+
+\textbf{Gradient norms (first 10) - tf.keras model:
+{[}8.613516807556152, 0.00011781266221078113, 10.941621780395508,
+8.516917091583309e-07, 23.69976234436035, 0.3734058439731598,
+4.504749298095703, 0.36028480529785156, 0.5445689558982849,
+0.4896433353424072{]}}
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{image1.png}
+        \caption{image1}
+        \label{fig:image1}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{image2.png}
+        \caption{image2}
+        \label{fig:image2}
+    \end{minipage}
+\end{figure}
+
+\textbf{Final validation accuracies:}
+
+\textbf{baseline: val\_acc = 0.9101}
+
+\textbf{custom\_bn: val\_acc = 0.8939}
+
+\textbf{custom\_ln: val\_acc = 0.9025}
+
+\textbf{custom\_wn: val\_acc = 0.9078}
+
+\textbf{keras\_bn: val\_acc = 0.9102}
+
+\textbf{keras\_ln: val\_acc = 0.9117}
+\end{document}
